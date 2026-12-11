@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rashadat Store Manager</title>
+<style>
+:root{--navy:#102d55;--blue:#1769aa;--pale:#eef5ff;--bg:#f4f7fb;--text:#172b45;--muted:#718096;--green:#16834a;--red:#c43d3d;--gold:#d58b16}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif}
+header{background:linear-gradient(110deg,#0d2b52,#1769aa);color:white;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0 0 5px}header small{opacity:.85}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 76px)}
+aside{background:var(--navy);padding:14px 10px}
+nav button{display:block;width:100%;border:0;background:transparent;color:#eaf3ff;text-align:right;padding:12px;border-radius:9px;margin:3px 0;font:inherit;cursor:pointer}
+nav button:hover,nav button.active{background:#2368a5}
+main{padding:22px;max-width:1500px;width:100%;margin:auto}
+h2{margin:0 0 18px;font-size:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:13px;margin-bottom:20px}
+.card,.panel{background:white;border:1px solid #e1e9f2;border-radius:13px;padding:16px;box-shadow:0 3px 12px #16365b0a}
+.card span{color:var(--muted);font-size:13px}.card strong{display:block;font-size:24px;margin-top:10px}
+.panel{margin-bottom:16px}.panel h3{margin:0 0 14px;font-size:17px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button,.btn{font-family:inherit;cursor:pointer}
+.primary,.secondary,.danger{border:0;border-radius:8px;padding:9px 14px;color:white;background:var(--blue)}
+.secondary{background:#e8f1fb;color:#174e83}.danger{background:var(--red)}
+input,select,textarea{font:inherit;border:1px solid #cbd7e5;border-radius:8px;padding:10px;background:white;color:var(--text);width:100%;min-width:0}
+label{font-size:13px;color:#42566f;display:block;margin-bottom:6px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.formgrid .wide{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px;border-bottom:1px solid #e7edf4;text-align:right}
+th{background:#f0f5fb;color:#26496e}
+.tablewrap{overflow:auto}
+.muted{color:var(--muted);font-size:13px}.positive{color:var(--green)}.negative{color:var(--red)}
+.hidden{display:none!important}.notice{padding:11px 13px;border-radius:8px;background:#fff7e6;color:#80520a;font-size:13px;margin-bottom:14px}
+.badge{padding:4px 8px;border-radius:20px;background:#e8f1fb;color:#245b91;font-size:12px}
+footer{text-align:center;color:#8a98a9;font-size:12px;padding:20px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}aside{padding:8px}nav{display:flex;overflow:auto;gap:5px}nav button{white-space:nowrap;width:auto;padding:9px 12px}main{padding:14px}}
+@media print{header,aside,.no-print,footer{display:none!important}.layout{display:block}main{padding:0}.panel,.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div><h1>Rashadat Store Manager</h1><small>سیستم مدیریت دوکان و گدام</small></div><div><strong id="today"></strong><br><small>نسخه آزمایشی آفلاین</small></div></header>
+<div class="layout">
+<aside class="no-print"><nav id="nav">
+<button class="active" data-page="dashboard">⌂ صفحه اصلی</button>
+<button data-page="products">▦ اجناس و کتگوری‌ها</button>
+<button data-page="customers">♙ مشتریان</button>
+<button data-page="suppliers">♧ فروشندگان</button>
+<button data-page="purchases">＋ خرید از فروشنده</button>
+<button data-page="sales">🛒 فروش و بل</button>
+<button data-page="transfers">⇄ انتقال اجناس</button>
+<button data-page="cash">◉ خزانه</button>
+<button data-page="expenses">− مصارف</button>
+<button data-page="withdrawals">↗ برداشت‌ها</button>
+<button data-page="reports">▤ گزارش‌ها</button>
+<button data-page="backup">⚙ پشتیبان‌گیری</button>
+</nav></aside>
+<main>
+<section id="dashboard" class="page">
+<h2>داشبورد مدیریت</h2>
+<div class="cards">
+<div class="card"><span>موجودی خزانه (افغانی)</span><strong id="cashTotal">۰</strong></div>
+<div class="card"><span>قرض مشتریان</span><strong id="debtTotal">۰</strong></div>
+<div class="card"><span>بدهی فروشندگان</span><strong id="supplierDebt">۰</strong></div>
+<div class="card"><span>تعداد اجناس</span><strong id="productCount">۰</strong></div>
+<div class="card"><span>موجودی دوکان</span><strong id="shopStock">۰</strong></div>
+<div class="card"><span>موجودی گدام</span><strong id="warehouseStock">۰</strong></div>
+</div>
+<div class="panel"><h3>آخرین معاملات</h3><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>نوع</th><th>شرح</th><th>مبلغ</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+<div class="notice">این نسخه یک نمونه اولیه تک‌فایلی است. اطلاعات در حافظه مرورگر همین دستگاه ذخیره می‌شود؛ برای استفاده واقعی و چندکاربره، نسخه C# و SQLite جداگانه ساخته شود.</div>
+</section>
+
+<section id="products" class="page hidden">
+<h2>اجناس و کتگوری‌ها</h2>
+<div class="panel"><h3>ثبت جنس جدید</h3><form id="productForm" class="formgrid">
+<div><label>نام جنس</label><input name="name" required></div><div><label>کتگوری</label><select name="category" id="productCategory"></select></div>
+<div><label>واحد</label><input name="unit" placeholder="عدد، کیلو، بسته..." value="عدد"></div>
+<div><label>قیمت خرید</label><input name="buy" type="number" min="0" required></div><div><label>قیمت فروش</label><input name="sell" type="number" min="0" required></div>
+<div><label>موجودی اولیه گدام</label><input name="warehouse" type="number" min="0" value="0"></div><div><label>موجودی اولیه دوکان</label><input name="shop" type="number" min="0" value="0"></div>
+<div><label>حداقل موجودی</label><input name="minimum" type="number" min="0" value="0"></div><div class="wide"><button class="primary">ذخیره جنس</button></div>
+</form></div>
+<div class="panel"><h3>کتگوری جدید</h3><form id="categoryForm" class="formgrid"><div><label>نام کتگوری دلخواه</label><input name="name" required placeholder="مثلاً لوازم برقی"></div><div style="align-self:end"><button class="secondary">افزودن کتگوری</button></div></form><p class="muted" id="categoryList"></p></div>
+<div class="panel"><h3>فهرست اجناس</h3><input id="productSearch" placeholder="جست‌وجوی نام جنس..." style="margin-bottom:10px"><div class="tablewrap"><table><thead><tr><th>نام</th><th>کتگوری</th><th>قیمت خرید</th><th>قیمت فروش</th><th>گدام</th><th>دوکان</th><th>عملیات</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+</section>
+
+<section id="customers" class="page hidden"><h2>مدیریت مشتریان</h2><div class="panel"><form id="customerForm" class="formgrid"><div><label>نام مشتری</label><input name="name" required></div><div><label>شماره تماس</label><input name="phone"></div><div><label>آدرس</label><input name="address"></div><div class="wide"><button class="primary">ثبت مشتری</button></div></form></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>نام</th><th>تماس</th><th>آدرس</th><th>قرض فعلی</th></tr></thead><tbody id="customerRows"></tbody></table></div></div></section>
+
+<section id="suppliers" class="page hidden"><h2>مدیریت فروشندگان</h2><div class="panel"><form id="supplierForm" class="formgrid"><div><label>نام فروشنده</label><input name="name" required></div><div><label>شماره تماس</label><input name="phone"></div><div><label>آدرس</label><input name="address"></div><div class="wide"><button class="primary">ثبت فروشنده</button></div></form></div><div class="panel"><table><thead><tr><th>نام</th><th>تماس</th><th>آدرس</th><th>بدهی</th></tr></thead><tbody id="supplierRows"></tbody></table></div></section>
+
+<section id="purchases" class="page hidden"><h2>خرید از فروشنده</h2><div class="panel"><form id="purchaseForm" class="formgrid"><div><label>فروشنده</label><select name="supplier" id="purchaseSupplier" required></select></div><div><label>جنس</label><select name="product" id="purchaseProduct" required></select></div><div><label>تعداد</label><input name="qty" type="number" min="1" required></div><div><label>قیمت واحد خرید</label><input name="price" type="number" min="0" required></div><div><label>انتقال به</label><select name="location"><option value="warehouse">گدام</option><option value="shop">دوکان</option></select></div><div><label>پرداخت</label><select name="payment"><option value="cash">نقدی</option><option value="credit">قرض از فروشنده</option></select></div><div class="wide"><button class="primary">ثبت خرید</button></div></form></div><p class="muted">با ثبت خرید، موجودی محل انتخاب‌شده افزایش می‌یابد.</p></section>
+
+<section id="sales" class="page hidden"><h2>فروش و چاپ بل</h2><div class="panel"><form id="saleForm" class="formgrid"><div><label>مشتری</label><select name="customer" id="saleCustomer"><option value="">مشتری گذری</option></select></div><div><label>جنس</label><select name="product" id="saleProduct" required></select></div><div><label>محل فروش</label><select name="location"><option value="shop">دوکان</option><option value="warehouse">گدام</option></select></div><div><label>تعداد</label><input name="qty" type="number" min="1" required></div><div><label>قیمت واحد فروش</label><input name="price" type="number" min="0" required></div><div><label>مبلغ پرداخت‌شده</label><input name="paid" type="number" min="0" value="0" required></div><div class="wide"><button class="primary">ثبت فروش و نمایش بل</button></div></form></div><div id="receipt" class="panel hidden"></div></section>
+
+<section id="transfers" class="page hidden"><h2>انتقال میان گدام و دوکان</h2><div class="panel"><form id="transferForm" class="formgrid"><div><label>جنس</label><select name="product" id="transferProduct"></select></div><div><label>از محل</label><select name="from"><option value="warehouse">گدام</option><option value="shop">دوکان</option></select></div><div><label>به محل</label><select name="to"><option value="shop">دوکان</option><option value="warehouse">گدام</option></select></div><div><label>تعداد</label><input name="qty" type="number" min="1" required></div><div class="wide"><button class="primary">ثبت انتقال</button></div></form></div></section>
+
+<section id="cash" class="page hidden"><h2>خزانه</h2><div class="cards"><div class="card"><span>موجودی فعلی</span><strong id="cashPageTotal">۰</strong></div></div><div class="panel"><h3>ثبت ورود یا خروج دستی پول</h3><form id="cashForm" class="formgrid"><div><label>نوع</label><select name="type"><option value="in">ورود پول</option><option value="out">خروج پول</option></select></div><div><label>شرح</label><input name="description" required></div><div><label>مبلغ</label><input name="amount" type="number" min="1" required></div><div class="wide"><button class="primary">ثبت معامله خزانه</button></div></form></div><div class="panel"><table><thead><tr><th>تاریخ</th><th>شرح</th><th>نوع</th><th>مبلغ</th></tr></thead><tbody id="cashRows"></tbody></table></div></section>
+
+<section id="expenses" class="page hidden"><h2>مصارف دوکان</h2><div class="panel"><form id="expenseForm" class="formgrid"><div><label>کتگوری مصرف</label><select name="category" id="expenseCategory"></select></div><div><label>شرح</label><input name="description" placeholder="مثلاً غذای چاشت"></div><div><label>مبلغ</label><input name="amount" type="number" min="1" required></div><div class="wide"><button class="primary">ثبت مصرف</button></div></form></div><div class="panel"><h3>کتگوری مصرف جدید</h3><form id="expenseCatForm" class="formgrid"><div><label>نام کتگوری</label><input name="name" required></div><div style="align-self:end"><button class="secondary">افزودن</button></div></form></div><div class="panel"><table><thead><tr><th>تاریخ</th><th>کتگوری</th><th>شرح</th><th>مبلغ</th></tr></thead><tbody id="expenseRows"></tbody></table></div></section>
+
+<section id="withdrawals" class="page hidden"><h2>برداشت صاحب دوکان و شاگردان</h2><div class="panel"><form id="withdrawForm" class="formgrid"><div><label>نام شخص / کتگوری</label><select name="person"><option>صاحب اول</option><option>صاحب دوم</option><option>شاگرد اول</option><option>شاگرد دوم</option></select></div><div><label>نوع برداشت</label><select name="type"><option value="cash">پول نقد</option><option value="product">جنس</option></select></div><div><label>شرح یا نام جنس</label><input name="description" required></div><div><label>مبلغ یا ارزش</label><input name="amount" type="number" min="1" required></div><div class="wide"><button class="primary">ثبت برداشت</button></div></form></div><div class="panel"><table><thead><tr><th>تاریخ</th><th>شخص</th><th>نوع</th><th>شرح</th><th>ارزش</th></tr></thead><tbody id="withdrawRows"></tbody></table></div></section>
+
+<section id="reports" class="page hidden"><h2>گزارش‌ها</h2><div class="panel"><div class="actions"><button class="secondary" onclick="window.print()">چاپ گزارش</button><button class="secondary" onclick="exportCSV()">خروجی CSV معاملات</button></div><div id="reportSummary"></div></div></section>
+
+<section id="backup" class="page hidden"><h2>پشتیبان‌گیری و بازیابی</h2><div class="panel"><p>برای نگهداری اطلاعات، هر چند وقت یک‌بار نسخه پشتیبان بگیر.</p><div class="actions"><button class="primary" onclick="downloadBackup()">دانلود فایل پشتیبان JSON</button><label class="secondary" style="display:inline-block;padding:10px 14px;border-radius:8px;cursor:pointer">بازیابی پشتیبان<input type="file" accept=".json,application/json" id="restoreFile" hidden></label></div><p class="muted">بازیابی، اطلاعات فعلی مرورگر را با اطلاعات فایل پشتیبان جایگزین می‌کند.</p></div></section>
+</main></div>
+<footer>Rashadat Store Manager · نمونه اولیه تک‌فایلی HTML · بدون نیاز به اینترنت</footer>
+<script>
+const KEY='rashadat_store_manager_v1';
+const initial={categories:['مواد غذایی','نوشیدنی','لوازم خانه'],expenseCategories:['غذای صبح','غذای چاشت','کرایه','برق','مصارف دیگر'],products:[],customers:[],suppliers:[],sales:[],purchases:[],expenses:[],withdrawals:[],cash:[],transfers:[]};
+let db=load();
+function load(){try{return {...structuredClone(initial),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(initial)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function money(n){return Number(n||0).toLocaleString('fa-IR')+' افغانی'}
+function date(){return new Date().toLocaleString('fa-IR')}
+function id(){return Date.now()+Math.floor(Math.random()*1000)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function rows(id,html){document.getElementById(id).innerHTML=html||'<tr><td colspan="8" class="muted">هنوز اطلاعاتی ثبت نشده است.</td></tr>'}
+function opts(id,arr,placeholder='انتخاب کنید'){document.getElementById(id).innerHTML=(arr.length?arr.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join(''):`<option value="">${placeholder}</option>`)}
+function cashBalance(){return db.cash.reduce((s,x)=>s+(x.type==='in'?+x.amount:-x.amount),0)}
+function debtCustomers(){return db.customers.reduce((s,c)=>s+db.sales.filter(x=>x.customer==c.id).reduce((a,x)=>a+x.total-x.paid,0),0)}
+function debtSuppliers(){return db.purchases.reduce((s,x)=>s+x.total-x.paid,0)}
+function addCash(type,description,amount){db.cash.unshift({id:id(),date:date(),type,description,amount:+amount})}
+function changeStock(p,loc,delta){p[loc]=Math.max(0,(+p[loc]||0)+delta)}
+document.getElementById('today').textContent=new Date().toLocaleDateString('fa-IR',{dateStyle:'full'});
+document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(b.dataset.page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render()});
+document.getElementById('categoryForm').onsubmit=e=>{e.preventDefault();let n=new FormData(e.target).get('name').trim();if(n&&!db.categories.includes(n)){db.categories.push(n);save();e.target.reset()}else alert('این کتگوری قبلاً موجود است.')};
+document.getElementById('expenseCatForm').onsubmit=e=>{e.preventDefault();let n=new FormData(e.target).get('name').trim();if(n&&!db.expenseCategories.includes(n)){db.expenseCategories.push(n);save();e.target.reset()}};
+document.getElementById('productForm').onsubmit=e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));db.products.push({id:id(),name:f.name,category:f.category,unit:f.unit,buy:+f.buy,sell:+f.sell,warehouse:+f.warehouse,shop:+f.shop,minimum:+f.minimum});save();e.target.reset()};
+document.getElementById('customerForm').onsubmit=e=>{e.preventDefault();db.customers.push({id:id(),...Object.fromEntries(new FormData(e.target))});save();e.target.reset()};
+document.getElementById('supplierForm').onsubmit=e=>{e.preventDefault();db.suppliers.push({id:id(),...Object.fromEntries(new FormData(e.target))});save();e.target.reset()};
+document.getElementById('purchaseForm').onsubmit=e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target)),p=db.products.find(x=>x.id==f.product),qty=+f.qty,price=+f.price;if(!p)return alert('ابتدا جنس ثبت کنید.');p.buy=price;changeStock(p,f.location,qty);let total=qty*price,paid=f.payment==='cash'?total:0;db.purchases.unshift({id:id(),date:date(),supplier:f.supplier,product:p.name,qty,price,total,paid});if(paid)addCash('out','خرید از فروشنده: '+p.name,paid);save();e.target.reset()};
+document.getElementById('saleForm').onsubmit=e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target)),p=db.products.find(x=>x.id==f.product),qty=+f.qty,price=+f.price,paid=+f.paid;if(!p)return alert('جنس پیدا نشد.');if(qty>p[f.location])return alert('موجودی کافی نیست.');let total=qty*price;if(paid>total)return alert('مبلغ پرداختی نمی‌تواند بیشتر از مجموع بل باشد.');changeStock(p,f.location,-qty);db.sales.unshift({id:id(),date:date(),customer:f.customer,product:p.name,qty,price,total,paid});if(paid)addCash('in','فروش: '+p.name,paid);save();let c=db.customers.find(x=>x.id==f.customer);document.getElementById('receipt').classList.remove('hidden');document.getElementById('receipt').innerHTML=`<h3>بل فروش - Rashadat Store Manager</h3><p>شماره: ${id()} | ${date()}</p><p>مشتری: ${esc(c?.name||'مشتری گذری')}</p><hr><p>${esc(p.name)} × ${qty} = ${money(total)}</p><p>مجموع: ${money(total)}</p><p>پرداخت‌شده: ${money(paid)}</p><p>باقی‌مانده: ${money(total-paid)}</p><p>تشکر از خرید شما</p><button class="primary no-print" onclick="window.print()">چاپ بل</button>`;e.target.reset()};
+document.getElementById('transferForm').onsubmit=e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target)),p=db.products.find(x=>x.id==f.product),q=+f.qty;if(f.from===f.to)return alert('مبدأ و مقصد باید متفاوت باشند.');if(!p||q>p[f.from])return alert('جنس یا موجودی کافی نیست.');changeStock(p,f.from,-q);changeStock(p,f.to,q);db.transfers.unshift({date:date(),product:p.name,from:f.from,to:f.to,qty:q});save();e.target.reset()};
+document.getElementById('cashForm').onsubmit=e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));addCash(f.type,f.description,+f.amount);save();e.target.reset()};
+document.getElementById('expenseForm').onsubmit=e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target)),a=+f.amount;if(a>cashBalance())return alert('موجودی خزانه کافی نیست.');db.expenses.unshift({date:date(),...f,amount:a});addCash('out','مصرف: '+(f.description||f.category),a);save();e.target.reset()};
+document.getElementById('withdrawForm').onsubmit=e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target)),a=+f.amount;if(f.type==='cash'&&a>cashBalance())return alert('موجودی خزانه کافی نیست.');db.withdrawals.unshift({date:date(),...f,amount:a});if(f.type==='cash')addCash('out','برداشت '+f.person,a);save();e.target.reset()};
+document.getElementById('productSearch').oninput=renderProducts;
+document.getElementById('restoreFile').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let obj=JSON.parse(await file.text());if(!obj.products||!obj.cash)throw Error();if(confirm('تمام اطلاعات فعلی با پشتیبان جایگزین شود؟')){db={...structuredClone(initial),...obj};save();alert('بازیابی انجام شد.')}}catch(err){alert('فایل پشتیبان معتبر نیست.')}};
+function renderProducts(){let q=(document.getElementById('productSearch')?.value||'').toLowerCase();rows('productRows',db.products.filter(p=>p.name.toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td>${money(p.buy)}</td><td>${money(p.sell)}</td><td>${p.warehouse} ${esc(p.unit)}</td><td>${p.shop} ${esc(p.unit)}</td><td><button class="danger" onclick="deleteProduct(${p.id})">حذف</button></td></tr>`).join(''))}
+function deleteProduct(i){if(confirm('جنس حذف شود؟')){db.products=db.products.filter(p=>p.id!==i);save()}}
+function render(){
+document.getElementById('cashTotal').textContent=money(cashBalance());document.getElementById('cashPageTotal').textContent=money(cashBalance());document.getElementById('debtTotal').textContent=money(debtCustomers());document.getElementById('supplierDebt').textContent=money(debtSuppliers());document.getElementById('productCount').textContent=db.products.length.toLocaleString('fa-IR');document.getElementById('shopStock').textContent=db.products.reduce((s,p)=>s+(+p.shop||0),0).toLocaleString('fa-IR');document.getElementById('warehouseStock').textContent=db.products.reduce((s,p)=>s+(+p.warehouse||0),0).toLocaleString('fa-IR');
+document.getElementById('productCategory').innerHTML=db.categories.map(x=>`<option>${esc(x)}</option>`).join('');document.getElementById('categoryList').textContent='کتگوری‌ها: '+db.categories.join('، ');document.getElementById('expenseCategory').innerHTML=db.expenseCategories.map(x=>`<option>${esc(x)}</option>`).join('');
+['purchaseProduct','saleProduct','transferProduct'].forEach(x=>opts(x,db.products));opts('purchaseSupplier',db.suppliers);opts('saleCustomer',db.customers,'مشتری گذری');
+renderProducts();
+rows('customerRows',db.customers.map(c=>{let d=db.sales.filter(s=>s.customer==c.id).reduce((a,s)=>a+s.total-s.paid,0);return `<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.address)}</td><td>${money(d)}</td></tr>`}).join(''));
+rows('supplierRows',db.suppliers.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${esc(s.address)}</td><td>${money(db.purchases.filter(p=>p.supplier==s.id).reduce((a,p)=>a+p.total-p.paid,0))}</td></tr>`).join(''));
+rows('cashRows',db.cash.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.description)}</td><td>${x.type==='in'?'ورود':'خروج'}</td><td>${money(x.amount)}</td></tr>`).join(''));
+rows('expenseRows',db.expenses.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.description)}</td><td>${money(x.amount)}</td></tr>`).join(''));
+rows('withdrawRows',db.withdrawals.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.person)}</td><td>${x.type==='cash'?'نقدی':'جنس'}</td><td>${esc(x.description)}</td><td>${money(x.amount)}</td></tr>`).join(''));
+let recent=[...db.sales.map(x=>({date:x.date,type:'فروش',description:x.product,amount:x.total})),...db.purchases.map(x=>({date:x.date,type:'خرید',description:x.product,amount:x.total})),...db.expenses.map(x=>({date:x.date,type:'مصرف',description:x.description,amount:x.amount}))].slice(0,8);
+rows('recentRows',recent.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.type}</td><td>${esc(x.description)}</td><td>${money(x.amount)}</td></tr>`).join(''));
+document.getElementById('reportSummary').innerHTML=`<p>تعداد فروش‌ها: <b>${db.sales.length}</b> | تعداد خریدها: <b>${db.purchases.length}</b></p><p>مجموع فروش ثبت‌شده: <b>${money(db.sales.reduce((s,x)=>s+x.total,0))}</b></p><p>مجموع خرید ثبت‌شده: <b>${money(db.purchases.reduce((s,x)=>s+x.total,0))}</b></p><p>مجموع مصارف: <b>${money(db.expenses.reduce((s,x)=>s+x.amount,0))}</b></p><p>مجموع برداشت نقدی: <b>${money(db.withdrawals.filter(x=>x.type==='cash').reduce((s,x)=>s+x.amount,0))}</b></p><p>جنس‌های کم‌موجود: <b>${db.products.filter(p=>(+p.shop + +p.warehouse)<=+p.minimum).map(p=>esc(p.name)).join('، ')||'موردی نیست'}</b></p>`;
+}
+function downloadBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rashadat-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+function exportCSV(){let lines=['Date,Type,Description,Amount',...db.cash.map(x=>`"${x.date}","${x.type}","${String(x.description).replaceAll('"','""')}",${x.amount}`)];let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='rashadat-transactions.csv';a.click();URL.revokeObjectURL(a.href)}
+render();
+</script>
+</body>
+</html>

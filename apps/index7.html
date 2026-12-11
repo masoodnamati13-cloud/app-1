@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سیستم مدیریت فروشگاه و گدام جهان‌نما</title>
+<meta name="claude:search" content="Offline Persian (Dari) shop and warehouse manager with Afghan Solar Hijri dates, POS sales, purchases, stock transfers, customers, expenses, withdrawals, reports, CSV export and JSON backup. Works like a small ERP or ledger app.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8FAFC;--card:#fff;--tx:#0F172A;--bd:#E2E8F0;--nav:#0F172A;--pri:#2563EB;--ok:#10B981;--bad:#EF4444;--warn:#F59E0B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0B1220;--card:#162032;--tx:#E2E8F0;--bd:#2B3A52}}
+*{box-sizing:border-box}html{height:100%}body{margin:0;min-height:100%;font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--tx)}
+#app{display:flex;min-height:100vh}nav{width:210px;background:var(--nav);color:#fff;padding:12px;flex-shrink:0}
+nav h1{font-size:14px;line-height:1.6;margin:0 0 12px}nav a{display:block;padding:9px 10px;border-radius:10px;color:#CBD5E1;cursor:pointer;font-size:14px}nav a.on,nav a:hover{background:#1E293B;color:#fff}
+main{flex:1;padding:14px;min-width:0}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;box-shadow:0 1px 4px #0001;margin-bottom:12px}
+.k b{display:block;font-size:20px;margin-top:4px}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+input,select,button{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);margin:2px}
+button{background:var(--pri);color:#fff;border:0;cursor:pointer}button.s{background:#64748B}button.d{background:var(--bad)}
+.w{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+#lock{position:fixed;inset:0;background:var(--nav);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:9;text-align:center}
+#pr{display:none}@media(max-width:700px){#app{flex-direction:column}nav{width:100%;display:flex;overflow-x:auto;gap:4px}nav h1{display:none}nav a{white-space:nowrap}}
+@media print{body>*:not(#pr){display:none!important}#pr{display:block!important;color:#000;background:#fff;padding:10px}}
+</style></head><body>
+<div id="lock"><div style="font-size:40px">🔒</div><h2>قفل سیستم جهان‌نما</h2><div>سیستم مدیریت فروشگاه و گدام جهان‌نما</div>
+<input id="lu" placeholder="نام کاربر (مدیر کل)" style="text-align:center"><input id="lp" type="password" placeholder="رمز (پیش‌فرض 1234)" style="text-align:center"><button onclick="login()">ورود</button><div id="le" class="bad"></div></div>
+<div id="app" style="display:none"><nav id="nv"></nav><main id="mn"></main></div><div id="pr"></div>
+<script>
+const M=['حمل','ثور','جوزا','سرطان','اسد','سنبله','میزان','عقرب','قوس','جدی','دلو','حوت'];
+function sh(t){const d=new Date(t),gy=d.getFullYear(),gm=d.getMonth()+1,gd=d.getDate(),g=[0,31,59,90,120,151,181,212,243,273,304,334],y2=gm>2?gy+1:gy;
+let days=355666+365*gy+Math.floor((y2+3)/4)-Math.floor((y2+99)/100)+Math.floor((y2+399)/400)+gd+g[gm-1],jy=-1595+33*Math.floor(days/12053);days%=12053;jy+=4*Math.floor(days/1461);days%=1461;
+if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365}
+return[jy,days<186?1+Math.floor(days/31):7+Math.floor((days-186)/30),1+(days<186?days%31:(days-186)%30)]}
+const fd=t=>{const[a,b,c]=sh(t);return c+' '+M[b-1]+' '+a},ft=t=>fd(t)+' '+new Date(t).toTimeString().slice(0,5),n=x=>Math.round(x||0).toLocaleString('en-US'),dk=t=>sh(t).join('-');
+const $=i=>document.getElementById(i),v=i=>$(i).value,nv=i=>+v(i)||0;
+const def=()=>({p:[],c:[],s:[],t:[],u:[{n:'مدیر کل',pin:'1234',r:'admin',a:1}],cfg:{name:'فروشگاه و گدام جهان‌نما',phone:'',foot:'تشکر از خرید شما',neg:0,min:5},cats:['مواد غذایی','متفرقه'],units:['عدد','کارتن','کیلو','بوجی','متر'],ec:['نان چاشت','صبحانه','برق','کرایه','ترانسپورت','صفایی','متفرقه'],wp:['صاحب دکان اول','صاحب دکان دوم','شاگرد/کارمند اول','شاگرد/کارمند دوم'],seq:1});
+let db;try{db=JSON.parse(localStorage.jn||'null')}catch(e){}db=db||def();
+const save=()=>{try{localStorage.jn=JSON.stringify(db)}catch(e){alert('ذخیره ناموفق')}};
+let me,pg='dash',cart=[],mode='s';
+const LOC={shop:'دکان',wh:'گدام مرکزی'},P=id=>db.p.find(p=>p.id==id),adm=()=>me.r=='admin';
+const NAV=[['dash','📊 داشبورد','a'],['sale','🧾 فروش','ac'],['buy','📥 خرید','as'],['prod','📦 اجناس','acs'],['xfer','🔁 انتقال کالا','as'],['cust','👥 مشتریان','ac'],['sup','🚚 تمویل‌کنندگان','as'],['exp','💸 مصارف','ac'],['wd','🏧 برداشت‌ها','a'],['rep','📑 گزارشات','a'],['set','⚙️ تنظیمات','a']];
+const rk={admin:'a',cashier:'c',store:'s'};
+function login(){const u=db.u.find(x=>x.a&&x.n==v('lu').trim()&&x.pin==v('lp'))||(!v('lu').trim()&&db.u.find(x=>x.a&&x.pin==v('lp')));
+if(!u){$('le').textContent='نام یا رمز اشتباه است';return}me=u;$('lock').style.display='none';$('app').style.display='flex';pg=adm()?'dash':'prod';draw()}
+function tx(o){db.t.push({id:db.seq++,d:Date.now(),u:me.n,...o});save()}
+const cash=()=>db.t.reduce((a,x)=>a+(x.cash||0),0),debt=(id,k)=>db.t.filter(x=>x[k]==id).reduce((a,x)=>a+(x.dc||x.ds||0),0);
+const cd=id=>db.t.filter(x=>x.c==id).reduce((a,x)=>a+(x.dc||0),0),sd=id=>db.t.filter(x=>x.s==id).reduce((a,x)=>a+(x.ds||0),0);
+function draw(){const k=rk[me.r];$('nv').innerHTML='<h1>سیستم مدیریت<br>فروشگاه و گدام<br>جهان‌نما</h1>'+NAV.filter(x=>x[2].includes(k)).map(x=>`<a class="${pg==x[0]?'on':''}" onclick="pg='${x[0]}';cart=[];mode='${x[0]=='buy'?'b':'s'}';draw()">${x[1]}</a>`).join('')+'<a onclick="location.reload()">🚪 خروج</a>';
+if(!NAV.find(x=>x[0]==pg&&x[2].includes(k)))pg='prod';$('mn').innerHTML=V[pg]();}
+const tbl=(h,r)=>`<div class="w"><table><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr>${r.map(x=>'<tr>'+x.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')}</table></div>`;
+const opt=(a,f=x=>x,g=x=>x)=>a.map(x=>`<option value="${g(x)}">${f(x)}</option>`).join('');
+const today=()=>db.t.filter(x=>dk(x.d)==dk(Date.now()));
+const val=l=>db.p.reduce((a,p)=>a+p[l]*p.buy,0);
+const V={
+dash(){const t=today(),s=t.filter(x=>x.k=='sale').reduce((a,x)=>a+x.cash,0),b=t.filter(x=>x.k=='buy').reduce((a,x)=>a-x.cash,0),e=t.filter(x=>x.k=='exp').reduce((a,x)=>a+(x.amt||0),0),
+low=db.p.filter(p=>p.shop+p.wh<=(p.min??db.cfg.min)),Y=sh(Date.now())[0];
+const mo=M.map((_,i)=>[0,1].map(j=>db.t.filter(x=>sh(x.d)[0]==Y&&sh(x.d)[1]==i+1&&x.k==(j?'exp':'sale')).reduce((a,x)=>a+(j?x.amt||0:x.tot||0),0)));
+const mx=Math.max(1,...mo.flat()),bars=mo.map((m,i)=>`<rect x="${i*40+4}" y="${120-m[0]/mx*110}" width="14" height="${m[0]/mx*110}" fill="#10B981"/><rect x="${i*40+19}" y="${120-m[1]/mx*110}" width="14" height="${m[1]/mx*110}" fill="#EF4444"/><text x="${i*40+18}" y="136" font-size="9" text-anchor="middle" fill="currentColor">${M[i]}</text>`).join('');
+const top={};db.t.filter(x=>x.k=='sale').forEach(x=>x.items.forEach(i=>top[i.n]=(top[i.n]||0)+i.q));
+const K=(a,b,c='')=>`<div class="card k">${a}<b class="${c}">${b}</b></div>`;
+return `<h2>${db.cfg.name}</h2><div class="g">${K('موجودی نقدی دخل',n(cash())+' ؋','ok')}${K('فروشات نقدی امروز',n(s)+' ؋','ok')}${K('خریدهای امروز',n(b)+' ؋')}${K('ارزش موجودی دکان',n(val('shop'))+' ؋')}${K('ارزش موجودی گدام',n(val('wh'))+' ؋')}${K('طلبات از مشتریان',n(db.c.reduce((a,c)=>a+cd(c.id),0))+' ؋','warn')}${K('بدهی به تمویل‌کنندگان',n(db.s.reduce((a,c)=>a+sd(c.id),0))+' ؋','bad')}${K('مصارف امروز',n(e)+' ؋','bad')}</div>
+<div class="card"><button onclick="pg='sale';draw()">فروش جدید</button><button onclick="pg='buy';mode='b';draw()">خرید جدید</button><button onclick="pg='xfer';draw()">انتقال</button><button onclick="pg='exp';draw()">مصرف</button></div>
+<div class="card"><b class="warn">⚠ هشدار اتمام موجودی (${low.length})</b><br>${low.map(p=>p.name+' ('+(p.shop+p.wh)+')').join('، ')||'—'}</div>
+<div class="card w"><b>فروش (سبز) و مصارف (سرخ) سال ${Y}</b><svg viewBox="0 0 490 142" width="100%" style="min-width:480px">${bars}</svg></div>
+<div class="card"><b>پرفروش‌ترین اجناس</b><br>${Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]+': '+x[1]).join(' | ')||'—'}</div>`},
+sale(){return trade()},buy(){return trade()},
+prod(){const q=($('q')||{}).value||'';return `<div class="card"><b>جنس جدید</b><br><input id="pn" placeholder="نام"><select id="pc">${opt(db.cats)}</select><select id="pu">${opt(db.units)}</select><input id="pb" type="number" placeholder="قیمت خرید"><input id="ps" type="number" placeholder="قیمت فروش"><input id="p1" type="number" placeholder="تعداد دکان"><input id="p2" type="number" placeholder="تعداد گدام"><input id="pm" type="number" placeholder="حداقل"><button onclick="addP()">ذخیره</button><button class="s" onclick="addL('cats')">＋ ایجاد کتگوری جدید</button></div>
+<input id="q" placeholder="🔍 جستجو..." value="${q}" oninput="draw();$('q').focus()">${tbl(['کد','نام','کتگوری','واحد','خرید','فروش','دکان','گدام',''],db.p.filter(p=>(p.name+p.cat).includes(q)).map(p=>[p.id,p.name,p.cat,p.u,n(p.buy),n(p.sell),`<span class="${p.shop+p.wh<=(p.min??db.cfg.min)?'warn':''}">${p.shop}</span>`,p.wh,adm()?`<button class="s" onclick="editP(${p.id})">✎</button><button class="d" onclick="delP(${p.id})">✕</button>`:'']))}`},
+xfer(){return `<div class="card"><b>انتقال کالا</b><br><select id="xp">${opt(db.p,p=>`${p.name} (دکان ${p.shop} / گدام ${p.wh})`,p=>p.id)}</select><select id="xf"><option value="wh">از گدام</option><option value="shop">از دکان</option></select><input id="xq" type="number" placeholder="تعداد"><button onclick="xfer()">انتقال به طرف مقابل</button></div>${tbl(['تاریخ','جنس','تعداد','از','به','کاربر'],db.t.filter(x=>x.k=='xfer').reverse().map(x=>[ft(x.d),x.n,x.q,LOC[x.f],LOC[x.f=='wh'?'shop':'wh'],x.u]))}`},
+cust(){return party('c')},sup(){return party('s')},
+exp(){const m=sh(Date.now());return `<div class="card"><b>مصرف جدید</b><br><select id="ec">${opt(db.ec)}</select><input id="ea" type="number" placeholder="مبلغ"><input id="en" placeholder="توضیح"><label><input id="ep" type="checkbox" checked> پرداخت شد</label><button onclick="addE()">ثبت</button><button class="s" onclick="addL('ec')">＋ کتگوری</button></div>
+${tbl(['تاریخ','کتگوری','مبلغ','وضعیت','توضیح','کاربر'],db.t.filter(x=>x.k=='exp').reverse().map(x=>[ft(x.d),x.cat,n(x.amt),x.cash?'پرداخت شده':'معوقه',x.note||'',x.u]))}`},
+wd(){return `<div class="card"><b>برداشت</b><br><select id="wp">${opt(db.wp)}</select><select id="wt" onchange="$('wg').style.display=this.value=='g'?'inline':'none'"><option value="c">نقدی</option><option value="g">جنسی</option></select><span id="wg" style="display:none"><select id="wi">${opt(db.p,p=>p.name,p=>p.id)}</select><select id="wl"><option value="shop">دکان</option><option value="wh">گدام</option></select></span><input id="wa" type="number" placeholder="مبلغ / تعداد"><button onclick="addW()">ثبت</button><button class="s" onclick="addL('wp')">＋ شخص</button></div>
+${tbl(['تاریخ','شخص','نوع','مبلغ/ارزش','کاربر'],db.t.filter(x=>x.k=='wd').reverse().map(x=>[ft(x.d),x.who,x.g?'جنسی: '+x.g:'نقدی',n(x.amt),x.u]))}`},
+rep(){const Y=sh(Date.now())[0],mm=$('rm')?+v('rm'):sh(Date.now())[1],L=db.t.filter(x=>sh(x.d)[1]==mm&&sh(x.d)[0]==Y),S=L.filter(x=>x.k=='sale'),sl=S.reduce((a,x)=>a+x.tot,0),cg=S.reduce((a,x)=>a+x.items.reduce((b,i)=>b+i.q*i.c,0),0),ex=L.filter(x=>x.k=='exp').reduce((a,x)=>a+x.amt,0),wd=L.filter(x=>x.k=='wd').reduce((a,x)=>a+x.amt,0);
+return `<div id="rp"><h3>${db.cfg.name} — گزارش ${M[mm-1]} ${Y}</h3></div><div class="card"><select id="rm" onchange="draw()">${M.map((x,i)=>`<option value="${i+1}" ${i+1==mm?'selected':''}>${x}</option>`)}</select><button onclick="csv(${mm})">📊 خروجی اکسل CSV</button><button class="s" onclick="prRep()">🖨 چاپ / PDF</button></div>
+<div class="g"><div class="card k">فروش<b>${n(sl)}</b></div><div class="card k">قیمت تمام‌شده<b>${n(cg)}</b></div><div class="card k">مصارف<b class="bad">${n(ex)}</b></div><div class="card k">سود خالص<b class="${sl-cg-ex>=0?'ok':'bad'}">${n(sl-cg-ex)}</b></div><div class="card k">ارزش موجودی<b>${n(val('shop')+val('wh'))}</b></div></div>
+<h4>روزنامچه دخل و گردش</h4>${tbl(['تاریخ','نوع','شرح','دخل','کاربر'],L.reverse().map(x=>[ft(x.d),{sale:'فروش',buy:'خرید',exp:'مصرف',wd:'برداشت',xfer:'انتقال',rc:'وصول',pay:'پرداخت'}[x.k],x.n||x.cat||x.who||'',n(x.cash),x.u]))}`},
+set(){return `<div class="card"><b>مشخصات و قوانین</b><br><input id="sn" value="${db.cfg.name}"><input id="sp" value="${db.cfg.phone}" placeholder="تلفن"><input id="sf" value="${db.cfg.foot}"><input id="sm" type="number" value="${db.cfg.min}" title="حداقل موجودی"><label><input id="sg" type="checkbox" ${db.cfg.neg?'checked':''}> موجودی منفی مجاز</label><button onclick="cfg()">ذخیره</button></div>
+<div class="card"><b>لیست‌ها</b><br><button class="s" onclick="addL('units')">＋ واحد</button><button class="s" onclick="addL('ec')">＋ مصرف</button><button class="s" onclick="addL('wp')">＋ شخص</button></div>
+<div class="card"><b>کاربران</b>${tbl(['نام','رمز','نقش'],db.u.map(u=>[u.n,'••',u.r]))}<input id="un" placeholder="نام"><input id="up" placeholder="رمز"><select id="ur"><option value="cashier">فروشنده</option><option value="store">گدام‌دار</option><option value="admin">مدیر</option></select><button onclick="addU()">افزودن</button></div>
+<div class="card"><b>پشتیبان‌گیری</b><br><button onclick="bk()">⬇ دانلود فایل پشتیبان</button><input id="rf" type="file" accept=".json" onchange="rs(this)"><button class="s" onclick="demo()">دیتای آزمایشی</button><button class="d" onclick="if(confirm('همه چیز پاک شود؟')){snap();db=def();save();location.reload()}">پاک‌سازی کامل</button></div>`}};
+function trade(){const S=mode=='s',pt=S?db.c:db.s;
+return `<div class="card"><b>${S?'فروش جدید':'خرید جدید'}</b><br><select id="pi" onchange="$('pr').value=(P(v('pi'))||{})[mode=='s'?'sell':'buy']||''">${opt(db.p,p=>`${p.name} (دکان ${p.shop} / گدام ${p.wh})`,p=>p.id)}</select><input id="q" type="number" value="1" style="width:80px"><input id="pr" type="number" placeholder="قیمت" value="${db.p[0]?db.p[0][S?'sell':'buy']:''}" style="width:100px"><button onclick="addC()">افزودن</button></div>
+<div class="card">${tbl(['جنس','تعداد','قیمت','جمع'],cart.map(i=>[i.n,i.q,n(i.p),n(i.q*i.p)]))}<b>مجموع: ${n(cart.reduce((a,i)=>a+i.q*i.p,0))}</b><br>
+<select id="loc"><option value="shop">دکان</option><option value="wh">گدام مرکزی</option></select><select id="par"><option value="">${S?'مشتری عمومی':'—'}</option>${opt(pt,x=>x.name,x=>x.id)}</select><select id="pm"><option value="c">نقدی</option><option value="r">قرضه/نسیه</option><option value="p">ترکیبی</option></select><input id="pa" type="number" placeholder="مبلغ پرداختی (ترکیبی)"><input id="dc" type="number" placeholder="تخفیف"><button onclick="done()">ثبت ${S?'و چاپ بل':''}</button></div>
+${tbl(['تاریخ','بل','مجموع','دخل','کاربر',''],db.t.filter(x=>x.k==(S?'sale':'buy')).reverse().slice(0,30).map(x=>[ft(x.d),x.id,n(x.tot),n(x.cash),x.u,S?`<button class="s" onclick="rcpt(${x.id})">🖨</button>`:'']))}`}
+function party(k){const L=k=='c'?db.c:db.s,f=k=='c'?cd:sd;return `<div class="card"><input id="nm" placeholder="نام"><input id="ph" placeholder="تلفن"><input id="ad" placeholder="آدرس"><button onclick="addParty('${k}')">افزودن</button></div>
+${tbl(['نام','تلفن',k=='c'?'طلب':'بدهی','تسویه','صورت‌حساب'],L.slice().sort((a,b)=>f(b.id)-f(a.id)).map(x=>[x.name,x.phone,n(f(x.id)),`<input id="a${x.id}" type="number" style="width:90px"><button onclick="settle('${k}',${x.id})">${k=='c'?'وصول':'پرداخت'}</button>`,`<button class="s" onclick="stmt('${k}',${x.id})">🖨</button>`]))}`}
+function addP(){if(!v('pn'))return;db.p.push({id:db.seq++,name:v('pn'),cat:v('pc'),u:v('pu'),buy:nv('pb'),sell:nv('ps'),shop:nv('p1'),wh:nv('p2'),min:v('pm')===''?db.cfg.min:nv('pm')});save();draw()}
+function editP(id){const p=P(id),s=prompt('قیمت فروش',p.sell);if(s!==null){p.sell=+s;save();draw()}}
+function delP(id){if(confirm('حذف شود؟')){db.p=db.p.filter(p=>p.id!=id);save();draw()}}
+function addL(k){const x=prompt('نام جدید');if(x){db[k].push(x);save();draw()}}
+function addC(){const p=P(v('pi'));if(!p)return;cart.push({id:p.id,n:p.name,q:nv('q'),p:nv('pr'),c:p.buy});draw()}
+function done(){const S=mode=='s',loc=v('loc'),tot=Math.max(0,cart.reduce((a,i)=>a+i.q*i.p,0)-nv('dc')),m=v('pm'),par=v('par');
+if(!cart.length)return alert('سبد خالی است');
+let paid=m=='c'?tot:m=='r'?0:Math.min(nv('pa'),tot);if(tot-paid>0&&!par)return alert('برای قرضه، مشتری/تمویل‌کننده انتخاب کنید');
+if(S&&!db.cfg.neg)for(const i of cart)if(P(i.id)[loc]<i.q)return alert('موجودی کافی نیست: '+i.n);
+cart.forEach(i=>{const p=P(i.id);if(S)p[loc]-=i.q;else{p.buy=i.p;p[loc]+=i.q}});
+tx({k:S?'sale':'buy',items:cart,tot,loc,cash:S?paid:-paid,[S?'c':'s']:par||undefined,[S?'dc':'ds']:par?tot-paid:0,n:cart.map(i=>i.n).join('،')});
+const id=db.seq-1;cart=[];draw();if(S)rcpt(id)}
+function rcpt(id){const x=db.t.find(t=>t.id==id),c=db.c.find(c=>c.id==x.c);
+$('pr').innerHTML=`<div style="max-width:300px;margin:auto;text-align:center"><h3>${db.cfg.name}</h3><div>${db.cfg.phone}</div><div>بل شماره ${x.id} — ${ft(x.d)}</div><div>مشتری: ${c?c.name:'عمومی'}</div><table style="width:100%;font-size:12px">${x.items.map(i=>`<tr><td>${i.n}</td><td>${i.q}×${n(i.p)}</td><td>${n(i.q*i.p)}</td></tr>`).join('')}</table><hr><b>مجموع: ${n(x.tot)} افغانی</b><div>پرداخت: ${n(x.cash)} | باقی: ${n(x.dc||0)}</div><p>${db.cfg.foot}</p></div>`;print()}
+function stmt(k,id){const L=k=='c'?db.c:db.s,x=L.find(a=>a.id==id),r=db.t.filter(t=>t[k]==id);let b=0;
+$('pr').innerHTML=`<h3>${db.cfg.name} — صورت‌حساب ${x.name}</h3>${tbl(['تاریخ','شرح','تغییر','مانده'],r.map(t=>{const d=t.dc||t.ds||0;b+=d;return[fd(t.d),t.n||t.k,n(d),n(b)]}))}`;print()}
+function prRep(){$('pr').innerHTML=$('rp').outerHTML+'<div>'+$('mn').querySelector('.g').outerHTML+'</div>'+$('mn').querySelector('table').outerHTML+`<p>تاریخ چاپ: ${fd(Date.now())}</p>`;print()}
+function xfer(){const p=P(v('xp')),f=v('xf'),t=f=='wh'?'shop':'wh',q=nv('xq');if(q<=0)return;if(!db.cfg.neg&&p[f]<q)return alert('موجودی کافی نیست');p[f]-=q;p[t]+=q;tx({k:'xfer',n:p.name,q,f,cash:0});draw()}
+function addParty(k){if(!v('nm'))return;(k=='c'?db.c:db.s).push({id:db.seq++,name:v('nm'),phone:v('ph'),addr:v('ad')});save();draw()}
+function settle(k,id){const a=nv('a'+id);if(a<=0)return;tx(k=='c'?{k:'rc',c:id,dc:-a,cash:a,n:'وصول قرضه'}:{k:'pay',s:id,ds:-a,cash:-a,n:'پرداخت به تمویل‌کننده'});draw()}
+function addE(){const a=nv('ea');if(a<=0)return;tx({k:'exp',cat:v('ec'),amt:a,note:v('en'),cash:$('ep').checked?-a:0});draw()}
+function addW(){const a=nv('wa');if(a<=0)return;if(v('wt')=='c')tx({k:'wd',who:v('wp'),amt:a,cash:-a});else{const p=P(v('wi')),l=v('wl');if(!p||(!db.cfg.neg&&p[l]<a))return alert('موجودی کافی نیست');p[l]-=a;tx({k:'wd',who:v('wp'),g:p.name,amt:a*p.buy,cash:0})}draw()}
+function cfg(){Object.assign(db.cfg,{name:v('sn'),phone:v('sp'),foot:v('sf'),min:nv('sm'),neg:$('sg').checked?1:0});save();draw()}
+function addU(){if(v('un')&&v('up')){db.u.push({n:v('un'),pin:v('up'),r:v('ur'),a:1});save();draw()}}
+function dl(t,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type}));a.download=name;a.click()}
+function csv(mm){const Y=sh(Date.now())[0],r=[['تاریخ','نوع','شرح','دخل','کاربر']].concat(db.t.filter(x=>sh(x.d)[1]==mm&&sh(x.d)[0]==Y).map(x=>[ft(x.d),x.k,x.n||x.cat||x.who||'',x.cash||0,x.u]));
+dl('\uFEFF'+r.map(l=>l.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),'report.csv','text/csv;charset=utf-8')}
+function snap(){try{const s=JSON.parse(localStorage.jns||'[]');s.push({d:Date.now(),db});localStorage.jns=JSON.stringify(s.slice(-10))}catch(e){}}
+function bk(){dl(JSON.stringify(db),'jahan-nama-backup.json','application/json')}
+function rs(el){const f=el.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.p||!d.t)throw 0;snap();db=d;save();location.reload()}catch(e){alert('فایل نامعتبر است')}})}
+function demo(){if(db.p.length&&!confirm('دیتای آزمایشی اضافه شود؟'))return;[['برنج',90,110,40,200],['روغن',150,175,30,80],['شکر',60,72,3,5],['چای',200,240,25,60]].forEach(x=>db.p.push({id:db.seq++,name:x[0],cat:'مواد غذایی',u:'عدد',buy:x[1],sell:x[2],shop:x[3],wh:x[4],min:db.cfg.min}));
+db.c.push({id:db.seq++,name:'احمد (آزمایشی)',phone:'0700000000'});const c=db.c[db.c.length-1].id,p=db.p[db.p.length-4];p.shop-=3;tx({k:'sale',items:[{id:p.id,n:p.name,q:3,p:p.sell,c:p.buy}],tot:p.sell*3,loc:'shop',cash:p.sell,c,dc:p.sell*2,n:p.name});tx({k:'exp',cat:'برق',amt:500,cash:-500});draw()}
+</script></body></html>
