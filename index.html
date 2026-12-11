@@ -1,1 +1,134 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مرکز بازی‌ها و برنامه‌های آفلاین</title>
+  <style>
+    body { font-family: Tahoma, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 15px; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1e293b; padding-bottom: 12px; margin-bottom: 20px; }
+    h1 { color: #38bdf8; margin: 0; font-size: 18px; }
+    .btn-add { background: #10b981; color: white; border: none; padding: 10px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+    .title { font-size: 16px; font-weight: bold; color: #e2e8f0; }
+    .actions { display: flex; gap: 8px; }
+    .btn { flex: 1; padding: 10px; border: none; border-radius: 6px; font-family: Tahoma; font-size: 13px; font-weight: bold; color: white; }
+    .btn-open { background: #0284c7; }
+    .btn-rename { background: #f59e0b; }
+    .btn-delete { background: #ef4444; }
+    #back-btn { position: fixed; top: 10px; left: 10px; background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; display: none; z-index: 9999; }
+    iframe { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; border: none; display: none; background: white; z-index: 9998; }
+  </style>
+</head>
+<body>
+  <button id="back-btn" onclick="goHome()">منوی اصلی 🏠</button>
+  <div id="menu">
+    <div class="header">
+      <h1>🚀 بازی‌ها و برنامه‌ها</h1>
+      <button class="btn-add" onclick="document.getElementById('file-input').click()">+ افزودن HTML</button>
+      <input type="file" id="file-input" accept=".html" style="display:none" onchange="addFile(event)">
+    </div>
+    <div class="grid" id="app-list"></div>
+  </div>
+  <iframe id="app-frame"></iframe>
+
+  <script>
+    const defaultFiles = [
+      "APEX HIGHWAY 3D.html",
+      "Overdrive Highway.html",
+      "daftar-hisab.html",
+      "endless_highway_racing.html",
+      "index (1).html",
+      "index.html",
+      "مدیریت فروشگاه و گدام جهاننما.html"
+    ];
+
+    let apps = JSON.parse(localStorage.getItem('android_offline_apps')) || null;
+
+    function init() {
+      if (!apps) {
+        apps = defaultFiles.map(name => ({ name: name.replace('.html', ''), path: 'apps/' + name, customContent: null }));
+        save();
+      }
+      render();
+    }
+
+    function save() {
+      localStorage.setItem('android_offline_apps', JSON.stringify(apps));
+    }
+
+    function render() {
+      const list = document.getElementById('app-list');
+      list.innerHTML = '';
+      apps.forEach((app, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="title" onclick="openApp(${index})">${app.name}</div>
+          <div class="actions">
+            <button class="btn btn-open" onclick="openApp(${index})">اجرا ▶️</button>
+            <button class="btn btn-rename" onclick="renameApp(${index})">نام ✏️</button>
+            <button class="btn btn-delete" onclick="deleteApp(${index})">حذف 🗑️</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function openApp(index) {
+      const app = apps[index];
+      const frame = document.getElementById('app-frame');
+      document.getElementById('menu').style.display = 'none';
+      document.getElementById('back-btn').style.display = 'block';
+      frame.style.display = 'block';
+      if (app.customContent) {
+        frame.srcdoc = app.customContent;
+      } else {
+        frame.src = app.path;
+      }
+    }
+
+    function goHome() {
+      const frame = document.getElementById('app-frame');
+      frame.src = '';
+      frame.removeAttribute('srcdoc');
+      frame.style.display = 'none';
+      document.getElementById('back-btn').style.display = 'none';
+      document.getElementById('menu').style.display = 'block';
+    }
+
+    function deleteApp(index) {
+      if (confirm('حذف شود؟')) {
+        apps.splice(index, 1);
+        save();
+        render();
+      }
+    }
+
+    function renameApp(index) {
+      const newName = prompt('نام جدید:', apps[index].name);
+      if (newName && newName.trim()) {
+        apps[index].name = newName.trim();
+        save();
+        render();
+      }
+    }
+
+    function addFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        apps.push({ name: file.name.replace('.html', ''), path: null, customContent: e.target.result });
+        save();
+        render();
+      };
+      reader.readAsText(file);
+    }
+
+    init();
+  </script>
+</body>
+</html>
 
